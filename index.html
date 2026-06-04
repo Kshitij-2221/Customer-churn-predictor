@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Churn Predictor | Enterprise Retention Command Center</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js CDN for interactive analytics visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Dynamic system alert alerts -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+          </svg>
+        </div>
+        <span class="logo-title">RetainAI</span>
+      </div>
+
+      <nav>
+        <ul class="nav-links">
+          <li class="nav-item active" id="nav-dashboard">
+            <a href="#dashboard">
+              <svg viewBox="0 0 24 24">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14H5v-5h5v5zm0-6H5V6h5v5zm9 6h-5v-5h5v5zm0-6h-5V6h5v5z"/>
+              </svg>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item" id="nav-analytics">
+            <a href="#analytics">
+              <svg viewBox="0 0 24 24">
+                <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+              </svg>
+              <span>Analytics & ARR</span>
+            </a>
+          </li>
+          <li class="nav-item" id="nav-model">
+            <a href="#model">
+              <svg viewBox="0 0 24 24">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+              </svg>
+              <span>Model Monitor</span>
+            </a>
+          </li>
+          <li class="nav-item" id="nav-alerts">
+            <a href="#alerts">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+              </svg>
+              <span>Alert Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-status">
+          <div class="status-dot"></div>
+          <span>ML Pipeline: Daily Score Synced</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Container -->
+    <main class="main-content">
+      
+      <!-- ================= PAGE 1: AT-RISK DASHBOARD ================= -->
+      <section id="dashboard-view" class="page-view active-view">
+        <header class="page-header">
+          <div class="page-title">
+            <h1 id="dashboard-heading">At-Risk Customer Center</h1>
+            <p>Predictive customer health insights and risk mitigation suite</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btn-reset-db">
+              <svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24">
+                <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+              </svg>
+              Reset Mock Data
+            </button>
+          </div>
+        </header>
+
+        <!-- Dynamic Summary Cards -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-header">
+              <span>Total Tracked Accounts</span>
+              <div class="metric-icon">
+                <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="stat-total-accounts">-</div>
+            <div class="metric-trend trend-flat">Active SaaS cohort</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <span>Weighted Avg Risk</span>
+              <div class="metric-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="stat-avg-risk">-</div>
+            <div class="metric-trend trend-down" id="stat-avg-risk-trend">Healthy baseline</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <span>ARR at Risk (High/Med)</span>
+              <div class="metric-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+              </div>
+            </div>
+            <div class="metric-value text-danger" id="stat-arr-risk">-</div>
+            <div class="metric-trend trend-up" id="stat-arr-risk-percent">12.5% of total base</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <span>Actioned Interventions</span>
+              <div class="metric-icon">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="stat-active-playbooks">-</div>
+            <div class="metric-trend trend-down">Logged this month</div>
+          </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="controls-panel">
+          <div class="search-wrapper">
+            <svg viewBox="0 0 24 24">
+              <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 5 9.5 7.01 14 9.5 14z"/>
+            </svg>
+            <input type="text" id="search-input" placeholder="Search customer or company name...">
+          </div>
+
+          <div class="filter-group">
+            <div class="select-wrapper">
+              <select id="filter-risk">
+                <option value="ALL">All Risk Tiers</option>
+                <option value="HIGH">High Risk (≥70)</option>
+                <option value="MED">Medium Risk (30-69)</option>
+                <option value="LOW">Low Risk (&lt;30)</option>
+              </select>
+            </div>
+            <div class="select-wrapper">
+              <select id="filter-csm">
+                <option value="ALL">All CSM Owners</option>
+                <option value="Sarah Jenkins">Sarah Jenkins</option>
+                <option value="Michael Chen">Michael Chen</option>
+                <option value="David Ross">David Ross</option>
+                <option value="Emma Watson">Emma Watson</option>
+              </select>
+            </div>
+            <div class="select-wrapper">
+              <select id="filter-industry">
+                <option value="ALL">All Industries</option>
+                <option value="Fintech">Fintech</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="E-commerce">E-commerce</option>
+                <option value="SaaS">SaaS</option>
+                <option value="Logistics">Logistics</option>
+                <option value="Cybersecurity">Cybersecurity</option>
+                <option value="Edtech">Edtech</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-container">
+          <table class="data-table" id="customers-table">
+            <thead>
+              <tr>
+                <th data-sort="id">ID</th>
+                <th data-sort="companyName">Company</th>
+                <th data-sort="score">Risk Score</th>
+                <th>Score Trend</th>
+                <th data-sort="arr">ARR</th>
+                <th data-sort="csm">CSM Owner</th>
+                <th data-sort="lastContactDays">Last Contact</th>
+                <th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="customers-table-body">
+              <!-- JS Injected rows -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 2: ANALYTICS & ARR IMPACT ================= -->
+      <section id="analytics-view" class="page-view">
+        <header class="page-header">
+          <div class="page-title">
+            <h1>Revenue Impact & Churn Cohorts</h1>
+            <p>Interactive ARR simulation analytics and demographic distribution</p>
+          </div>
+        </header>
+
+        <!-- Revenue Impact Simulator -->
+        <div class="impact-simulator-container">
+          <div class="impact-card">
+            <h2 class="section-title">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+              ARR Retained Simulator
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+              Set a target reduction in churn to project the annual recurring revenue saved by timely CS interventions.
+            </p>
+            <div class="slider-group">
+              <div class="slider-item">
+                <div class="slider-header">
+                  <span class="slider-label">Target Churn Reduction (Precision-Weighted)</span>
+                  <span class="slider-val" id="target-churn-reduction-val">10%</span>
+                </div>
+                <input type="range" class="custom-slider" id="slider-churn-reduction" min="5" max="50" step="5" value="10">
+              </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem;">
+              <div class="meta-item">
+                <div class="meta-label">High-Risk Pipeline ARR</div>
+                <div class="meta-value text-danger" id="simulation-high-risk-arr">$0</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-label">Est. Baseline Annual Churn</div>
+                <div class="meta-value" id="simulation-baseline-churn">$0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="impact-projection-box">
+            <div class="meta-label" style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);">Projected ARR Saved Annually</div>
+            <div class="impact-projection-value" id="projection-arr-saved">$0</div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+              Based on model precision baseline of <span id="precision-basis">82.4%</span> and active segment contract valuations.
+            </p>
+          </div>
+        </div>
+
+        <!-- Cohort Charts -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h2 class="section-title">Historical Churn Trend (MoM)</h2>
+            <div class="chart-wrapper">
+              <canvas id="chart-historical-churn"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h2 class="section-title">Average Risk by Plan & Contract Renewal</h2>
+            <div class="chart-wrapper">
+              <canvas id="chart-risk-segments"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h2 class="section-title">Cohort Risk Concentration by Industry</h2>
+            <div class="chart-wrapper">
+              <canvas id="chart-cohort-industry"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h2 class="section-title">NPS Detractors vs. Promoters</h2>
+            <div class="chart-wrapper">
+              <canvas id="chart-nps-distribution"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 3: MODEL PERFORMANCE ================= -->
+      <section id="model-view" class="page-view">
+        <header class="page-header">
+          <div class="page-title">
+            <h1>Model Performance & Retraining Suite</h1>
+            <p>Live ML metrics, confusion indicators, data drift tracking, and manual retraining loops</p>
+          </div>
+        </header>
+
+        <!-- Metrics Row -->
+        <div class="monitoring-metrics">
+          <div class="monitor-card">
+            <div class="monitor-label">Precision</div>
+            <div class="monitor-value" id="metric-precision">-</div>
+            <span style="font-size:0.75rem;color:var(--color-success)">Target: ≥80% (Pass)</span>
+          </div>
+          <div class="monitor-card">
+            <div class="monitor-label">Recall</div>
+            <div class="monitor-value" id="metric-recall">-</div>
+            <span style="font-size:0.75rem;color:var(--color-success)">Target: ≥75% (Pass)</span>
+          </div>
+          <div class="monitor-card">
+            <div class="monitor-label">F1-Score</div>
+            <div class="monitor-value" id="metric-f1">-</div>
+            <span style="font-size:0.75rem;color:var(--text-secondary)">Harmonic mean</span>
+          </div>
+          <div class="monitor-card">
+            <div class="monitor-label">AUC-ROC</div>
+            <div class="monitor-value" id="metric-auc">-</div>
+            <span style="font-size:0.75rem;color:var(--text-secondary)">Classifier baseline</span>
+          </div>
+        </div>
+
+        <!-- Performance charts -->
+        <div class="charts-grid" style="grid-template-columns: 1.5fr 1fr;">
+          <div class="chart-card">
+            <h2 class="section-title">Global Feature Importance (SHAP SHAP)</h2>
+            <div style="height: 280px; position: relative;">
+              <canvas id="chart-global-importance"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h2 class="section-title">Model Retraining Engine</h2>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+              Re-optimize hyperparameters based on the latest 30 days of data and logged CSM playbook outcomes.
+            </p>
+            <div style="margin-top: 1rem;">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.25rem;">
+                <span style="color:var(--text-secondary);">Active Version: <strong id="model-version-display">-</strong></span>
+                <span style="color:var(--text-secondary);">Last Retrained: <strong id="model-date-display">-</strong></span>
+              </div>
+              <button class="btn btn-primary" id="btn-trigger-retrain" style="width: 100%; margin-top: 0.5rem; justify-content: center;">
+                Trigger Model Retraining
+              </button>
+            </div>
+            
+            <div class="console-box" id="retrain-console">
+              <div class="console-line">> Model Retraining Pipeline ready...</div>
+              <div class="console-line">> System awaiting user command.</div>
+              <span class="console-cursor"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Drift Monitor -->
+        <div class="chart-card" style="margin-bottom: 2.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2 class="section-title" style="margin-bottom:0;">Data Drift Monitoring Matrix (PSI)</h2>
+            <span class="badge badge-low" id="drift-overall-status">DRIFT HEALTHY</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="drift-table">
+              <thead>
+                <tr>
+                  <th>Feature Category</th>
+                  <th>Feature Input Column</th>
+                  <th>Expected (Baseline) Dist</th>
+                  <th>Observed (30-day) Dist</th>
+                  <th>Population Stability Index (PSI)</th>
+                  <th>Drift Threshold</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="drift-table-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 4: ALERTS & PLAYBOOK SETTINGS ================= -->
+      <section id="alerts-view" class="page-view">
+        <header class="page-header">
+          <div class="page-title">
+            <h1>Alert Configurator & System Webhooks</h1>
+            <p>Integrate real-time notification streams to alert CSMs when customer scores spike</p>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          
+          <!-- Alert settings config -->
+          <div class="settings-card">
+            <h2 class="section-title">Trigger Rules</h2>
+            <div class="form-group">
+              <label for="alert-threshold-high">High Risk Threshold (Alert Immediately)</label>
+              <input type="number" id="alert-threshold-high" value="70" min="50" max="95">
+            </div>
+            <div class="form-group">
+              <label for="alert-threshold-spike">Risk Score Weekly Spike Threshold (Alert on delta change)</label>
+              <input type="number" id="alert-threshold-spike" value="20" min="5" max="50">
+            </div>
+
+            <h2 class="section-title" style="margin-top: 2rem;">Notification Webhooks</h2>
+            <div class="form-group">
+              <label for="webhook-slack">Slack Webhook URL</label>
+              <input type="text" id="webhook-slack" value="YOUR_SLACK_WEBHOOK_URL">            
+            </div>
+            <div class="form-group">
+              <label for="webhook-email">Email Notification Endpoint</label>
+              <input type="text" id="webhook-email" value="alerts-stream@retainai-notify.internal" style="font-family: var(--font-mono); font-size: 0.8rem;">
+            </div>
+
+            <div style="margin-top: 2rem;">
+              <button class="btn btn-primary" id="btn-save-settings">Save Alert Configuration</button>
+            </div>
+          </div>
+
+          <!-- Alert simulator panel -->
+          <div class="settings-card">
+            <h2 class="section-title">Webhook Simulator</h2>
+            <p style="font-size:0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.45;">
+              Simulate a backend batch scoring event where a customer crosses into the High Risk tier to inspect webhook payloads.
+            </p>
+            <div class="form-group">
+              <label for="sim-customer-select">Choose Customer to Spike</label>
+              <div class="select-wrapper" style="width: 100%;">
+                <select id="sim-customer-select" style="width: 100%;">
+                  <!-- Injected via JS -->
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-danger" id="btn-trigger-sim" style="width: 100%; justify-content: center; margin-top: 1rem;">
+              Simulate Score Spike & Alert
+            </button>
+
+            <div style="margin-top: 1.5rem;">
+              <div class="meta-label">Slack Payload Simulation</div>
+              <div class="playbook-template" style="height: 150px; font-size: 0.7rem;" id="slack-payload-box">
+{
+  "text": "🚨 *Risk Threshold Exceeded* 🚨\n\n*Company:* Acme Corp\n*CSM:* Sarah Jenkins\n*New Risk Score:* 84\n*Explainability Factor:* Login drop 60%\n\n<https://retainai-cmd.io/customer/C-1001|Open Dash>"
+}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= SLIDE-OUT CUSTOMER DETAIL PANEL ================= -->
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+  <aside class="drawer" id="customer-drawer">
+    <div class="drawer-header">
+      <div class="drawer-header-title">
+        <h2 id="drawer-company-name">Acme Corp</h2>
+        <span id="drawer-customer-id">ID: C-1001</span>
+      </div>
+      <button class="drawer-close" id="drawer-close">
+        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-content">
+      
+      <!-- Metadata items -->
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">Primary Contact</div>
+          <div class="meta-value" id="drawer-contact-name">-</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">CSM Owner</div>
+          <div class="meta-value" id="drawer-csm">-</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">ARR & Plan</div>
+          <div class="meta-value" id="drawer-arr">-</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Region & Industry</div>
+          <div class="meta-value" id="drawer-industry">-</div>
+        </div>
+      </div>
+
+      <!-- Explainability (SHAP Chart) -->
+      <div>
+        <h3 class="section-title">
+          <svg viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-3.3l-.85-.6C7.8 11.15 7 9.87 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 .87-.8 2.15-2.15 3.1z"/></svg>
+          SHAP Feature Attributions
+        </h3>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          Baseline Score (30) + positive/negative indicators sum to final risk score.
+        </p>
+        <div class="shap-chart" id="drawer-shap-chart">
+          <!-- Injected dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- ML Scoring Simulator Slider Box -->
+      <div class="simulator-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+          <h3 class="section-title" style="margin-bottom:0; color: var(--color-primary);">Interactive ML Simulator</h3>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <span id="simulator-score-badge" class="badge badge-high">92 RISK</span>
+          </div>
+        </div>
+        <p style="font-size:0.75rem; color: var(--text-secondary); margin-bottom: 1.25rem; line-height:1.45;">
+          Tweak customer usage signals and billing variables below. The ML scoring engine and SHAP bars will recalculate in real-time.
+        </p>
+        
+        <div class="slider-group">
+          <!-- Slide 1 -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span class="slider-label">30d Usage Trend Change</span>
+              <span class="slider-val" id="sim-val-usage">0%</span>
+            </div>
+            <input type="range" class="custom-slider" id="sim-slide-usage" min="-30" max="90" step="5">
+          </div>
+          
+          <!-- Slide 2 -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span class="slider-label">Weekly Logins</span>
+              <span class="slider-val" id="sim-val-logins">0</span>
+            </div>
+            <input type="range" class="custom-slider" id="sim-slide-logins" min="0" max="40" step="1">
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span class="slider-label">Open Support Tickets</span>
+              <span class="slider-val" id="sim-val-tickets">0</span>
+            </div>
+            <input type="range" class="custom-slider" id="sim-slide-tickets" min="0" max="12" step="1">
+          </div>
+
+          <!-- Slide 4 -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span class="slider-label">Payment Delays (Days)</span>
+              <span class="slider-val" id="sim-val-payment">0</span>
+            </div>
+            <input type="range" class="custom-slider" id="sim-slide-payment" min="0" max="60" step="1">
+          </div>
+
+          <!-- Slide 5 -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span class="slider-label">NPS Score (Detractor/Promoter)</span>
+              <span class="slider-val" id="sim-val-nps">10</span>
+            </div>
+            <input type="range" class="custom-slider" id="sim-slide-nps" min="0" max="10" step="1">
+          </div>
+
+          <!-- Slide 6 -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span class="slider-label">Contract Renewal (Months Remaining)</span>
+              <span class="slider-val" id="sim-val-renewal">12m</span>
+            </div>
+            <input type="range" class="custom-slider" id="sim-slide-renewal" min="1" max="12" step="1">
+          </div>
+
+          <!-- Checkbox element -->
+          <label class="checkbox-item">
+            <input type="checkbox" id="sim-check-high-severity">
+            <span class="slider-label">Active High Severity Support Ticket (+5 impact)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Action Playbooks -->
+      <div class="playbook-container">
+        <h3 class="playbook-title">
+          <svg style="width:18px;height:18px;fill:var(--color-primary);" viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3zm1 9h-2V7.5h2V12z"/></svg>
+          Recommended Mitigation Playbook
+        </h3>
+        <p style="font-size:0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem;" id="playbook-recommendation-desc">
+          Trigger targeted outreach script optimized for support issues.
+        </p>
+        <div class="playbook-template" id="playbook-email-body">
+          <!-- Injected via JS -->
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-run-playbook" style="width: 100%; justify-content: center;">
+          Send Email Outreach & Log Intervention
+        </button>
+      </div>
+
+      <!-- History timeline -->
+      <div>
+        <h3 class="section-title">CSM Engagement Timeline</h3>
+        <div class="timeline" id="drawer-timeline">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Connect JS Codebases -->
+  <script src="app.js"></script>
+</body>
+</html>
